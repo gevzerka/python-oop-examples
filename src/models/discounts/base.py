@@ -5,7 +5,7 @@ from decimal import Decimal
 class Discount(ABC):
     @abstractmethod
     def apply(self, total: Decimal) -> Decimal:
-        """Return the amount payable after applying the discount."""
+        """Вернуть сумму к оплате после применения скидки"""
 
 
 def validate_discount_value(value: int | float | Decimal) -> Decimal:
