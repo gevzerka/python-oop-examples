@@ -1,6 +1,8 @@
 from src.exceptions import OutOfStockError
 from src.models.product import Product
 from src.models.customer import Customer
+from src.models.discounts.fixed import FixedDiscount
+from src.models.discounts.percentage import PercentageDiscount
 from src.models.order import Order
 
 def print_stock(*products: Product) -> None:
@@ -14,12 +16,12 @@ def main():
     dima = Customer('Dima', 'dimaexample@gmail.com')
     vova = Customer('Vovchik', 'kakoy_vovchik@gmail.com')
 
-    order_dima = Order(dima)
+    order_dima = Order(dima, discount=PercentageDiscount(10))
     order_dima.add_item(coca_cola, 4)
     order_dima.add_item(coca_cola, 2)
     order_dima.add_item(soup, 7)
 
-    order_vova = Order(vova)
+    order_vova = Order(vova, discount=FixedDiscount(100))
     order_vova.add_item(coca_cola, 6)
     order_vova.add_item(pepperoni, 5)
 
@@ -29,7 +31,8 @@ def main():
         order.place_order()
         print(
             f"{order.customer.name}: {order.get_items_count()} шт., "
-            f"итого {order.get_total_price()}"
+            f"сумма позиций {order.get_total_price():.2f}, "
+            f"к оплате {order.get_payable_total():.2f}"
         )
 
     print_stock(coca_cola, pepperoni, soup)

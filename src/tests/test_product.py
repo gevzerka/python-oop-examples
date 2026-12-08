@@ -1,4 +1,6 @@
 import pytest
+
+from src.exceptions import OutOfStockError
 from src.models.product import Product
 
 class TestProduct:
@@ -35,13 +37,13 @@ class TestProduct:
 
     def test_positive_change_price(self):
         product = Product('Coca-Cola', 55, 3)
-        product.change_price(70)
+        product.price = 70
         assert product.price == 70
 
     def test_negative_change_price(self):
         product = Product('Coca-Cola', 55, 3)
         with pytest.raises(ValueError):
-            product.change_price(-90)
+            product.price = -90
         assert product.price == 55
 
     def test_positive_is_avaliable(self):
@@ -59,10 +61,14 @@ class TestProduct:
         product.purchase(5)
         assert product.stock == 5
 
-    def test_negative_purchase1(self):
+    def test_purchase_rejects_quantity_above_stock(self):
         product = Product('Coca-Cola', 55, 10)
-        res = product.purchase(12)
-        assert res is False
+        with pytest.raises(OutOfStockError) as error:
+            product.purchase(12)
+
+        assert error.value.product_name == 'Coca-Cola'
+        assert error.value.requested == 12
+        assert error.value.available == 10
         assert product.stock == 10
 
     def test_negative_purchase2(self):

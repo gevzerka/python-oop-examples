@@ -2,14 +2,16 @@ from collections import defaultdict
 from decimal import Decimal
 from src.exceptions import EmptyOrderError, OrderAlreadyPlacedError, OutOfStockError
 from src.models.customer import Customer
+from src.models.discounts.base import Discount
 from src.models.product import Product
 from src.models.order_item import OrderItem
 
 class Order:
-    def __init__(self, customer: Customer) -> None:
+    def __init__(self, customer: Customer, discount: Discount | None = None) -> None:
         if not isinstance(customer, Customer):
             raise TypeError("customer должен быть экземпляром Customer")
         self._customer = customer
+        self._discount = discount
         self._items: list[OrderItem] = []
         self._is_placed = False
 
@@ -32,6 +34,12 @@ class Order:
 
     def get_total_price(self) -> Decimal:
         return sum((item.get_total_price() for item in self.items), Decimal('0'))
+
+    def get_payable_total(self) -> Decimal:
+        total = self.get_total_price()
+        if self._discount is None:
+            return total
+        return self._discount.apply(total)
 
     def get_items_count(self) -> int:
         return sum(item.quantity for item in self.items)
